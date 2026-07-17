@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cuestionario · Tema 5</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#0d1117;--surface:#161b22;--surface2:#1c2230;--border:#2a3447;
+    --accent:#00c8a0;--accent2:#0070f3;--text:#e6edf3;--text-muted:#8b949e;
+    --correct:#00c8a0;--wrong:#ff4d6d;--radius:12px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;overflow-x:hidden;}
+
+  /* HEADER WITH LOGO */
+  .site-header{
+    background:#0a0f1a;
+    border-bottom:1px solid rgba(0,200,160,.2);
+    padding:14px 32px;
+    display:flex;align-items:center;justify-content:space-between;
+  }
+  .site-header img{height:38px;object-fit:contain;}
+  .header-label{
+    font-family:'Syne',sans-serif;font-size:.72rem;font-weight:700;
+    letter-spacing:.14em;text-transform:uppercase;
+    color:var(--accent);
+    background:rgba(0,200,160,.1);
+    border:1px solid rgba(0,200,160,.25);
+    padding:5px 14px;border-radius:99px;
+  }
+
+  /* HERO */
+  .hero{
+    background:linear-gradient(135deg,#0d1117 0%,#0a1628 50%,#0d1117 100%);
+    border-bottom:1px solid var(--border);
+    padding:44px 24px 36px;text-align:center;position:relative;overflow:hidden;
+  }
+  .hero::before{
+    content:'';position:absolute;top:-80px;left:50%;transform:translateX(-50%);
+    width:600px;height:300px;
+    background:radial-gradient(ellipse,rgba(0,200,160,.12) 0%,transparent 70%);
+    pointer-events:none;
+  }
+  .hero-badge{
+    display:inline-block;background:rgba(0,200,160,.12);color:var(--accent);
+    font-family:'Syne',sans-serif;font-size:.72rem;font-weight:700;
+    letter-spacing:.14em;text-transform:uppercase;padding:5px 14px;
+    border-radius:99px;border:1px solid rgba(0,200,160,.25);margin-bottom:18px;
+  }
+  .hero h1{
+    font-family:'Syne',sans-serif;font-size:clamp(1.8rem,5vw,3rem);
+    font-weight:800;line-height:1.1;letter-spacing:-.02em;margin-bottom:10px;
+  }
+  .hero h1 span{color:var(--accent);}
+  .hero p{color:var(--text-muted);font-size:.95rem;max-width:480px;margin:0 auto;line-height:1.6;}
+
+  /* PROGRESS */
+  .progress-wrap{max-width:780px;margin:28px auto 0;padding:0 24px;}
+  .progress-meta{display:flex;justify-content:space-between;font-size:.78rem;color:var(--text-muted);margin-bottom:8px;}
+  .progress-track{height:6px;background:var(--surface2);border-radius:99px;overflow:hidden;}
+  .progress-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:99px;transition:width .5s cubic-bezier(.4,0,.2,1);width:0%;}
+
+  /* QUIZ */
+  .quiz-container{max-width:780px;margin:0 auto;padding:36px 24px 80px;}
+  .question-card{
+    background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+    padding:32px;margin-bottom:20px;opacity:0;transform:translateY(20px);
+    animation:fadeUp .4s ease forwards;position:relative;
+  }
+  @keyframes fadeUp{to{opacity:1;transform:translateY(0);}}
+  .question-card:nth-child(1){animation-delay:.05s;}
+  .question-card:nth-child(2){animation-delay:.10s;}
+  .question-card:nth-child(3){animation-delay:.15s;}
+  .question-card:nth-child(4){animation-delay:.20s;}
+  .question-card:nth-child(5){animation-delay:.25s;}
+  .question-card:nth-child(6){animation-delay:.30s;}
+  .question-card:nth-child(7){animation-delay:.35s;}
+  .question-card:nth-child(8){animation-delay:.40s;}
+  .question-card:nth-child(9){animation-delay:.45s;}
+  .question-card:nth-child(10){animation-delay:.50s;}
+  .question-header{display:flex;align-items:flex-start;gap:14px;margin-bottom:22px;}
+  .q-num{
+    flex-shrink:0;width:34px;height:34px;background:rgba(0,200,160,.1);
+    border:1px solid rgba(0,200,160,.25);border-radius:8px;
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Syne',sans-serif;font-size:.8rem;font-weight:800;color:var(--accent);
+  }
+  .q-text{font-size:1rem;font-weight:500;line-height:1.55;padding-top:4px;}
+  .options{display:flex;flex-direction:column;gap:10px;}
+  .option-btn{
+    display:flex;align-items:center;gap:14px;background:var(--surface2);
+    border:1.5px solid var(--border);border-radius:9px;padding:14px 18px;
+    cursor:pointer;transition:border-color .2s,background .2s,transform .15s;
+    text-align:left;width:100%;color:var(--text);
+    font-family:'DM Sans',sans-serif;font-size:.9rem;line-height:1.4;
+  }
+  .option-btn:hover:not(:disabled){border-color:rgba(0,200,160,.5);background:rgba(0,200,160,.05);transform:translateX(3px);}
+  .option-btn:disabled{cursor:default;}
+  .option-letter{
+    flex-shrink:0;width:26px;height:26px;border-radius:6px;
+    background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Syne',sans-serif;font-size:.75rem;font-weight:700;color:var(--text-muted);
+    transition:background .2s,color .2s,border-color .2s;
+  }
+  .option-btn.correct{border-color:var(--correct);background:rgba(0,200,160,.08);}
+  .option-btn.correct .option-letter{background:var(--correct);border-color:var(--correct);color:#0d1117;}
+  .option-btn.wrong{border-color:var(--wrong);background:rgba(255,77,109,.06);}
+  .option-btn.wrong .option-letter{background:var(--wrong);border-color:var(--wrong);color:#fff;}
+  .option-btn.dimmed{opacity:.42;}
+  .tip-box{display:none;margin-top:16px;border-radius:9px;padding:14px 18px;font-size:.875rem;line-height:1.55;}
+  .tip-box.show{display:flex;gap:10px;align-items:flex-start;animation:tipIn .3s ease forwards;}
+  @keyframes tipIn{from{opacity:0;transform:translateY(-6px);}to{opacity:1;transform:translateY(0);}}
+  .tip-box.tip-correct{background:rgba(0,200,160,.08);border:1px solid rgba(0,200,160,.2);color:#7fffd4;}
+  .tip-box.tip-wrong{background:rgba(255,77,109,.07);border:1px solid rgba(255,77,109,.2);color:#ffb3c1;}
+  .tip-icon{font-size:1.1rem;flex-shrink:0;margin-top:1px;}
+  .tip-content strong{display:block;margin-bottom:3px;font-weight:600;}
+  .card-status{
+    position:absolute;top:16px;right:16px;font-size:.7rem;font-weight:600;
+    letter-spacing:.06em;text-transform:uppercase;padding:3px 10px;border-radius:99px;display:none;
+  }
+  .card-status.correct-badge{display:inline-block;background:rgba(0,200,160,.12);color:var(--correct);border:1px solid rgba(0,200,160,.3);}
+  .card-status.wrong-badge{display:inline-block;background:rgba(255,77,109,.1);color:var(--wrong);border:1px solid rgba(255,77,109,.3);}
+  .submit-wrap{text-align:center;margin-top:10px;display:none;}
+  .submit-wrap.show{display:block;}
+  .submit-btn{
+    background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;
+    border:none;border-radius:9px;padding:14px 44px;
+    font-family:'Syne',sans-serif;font-size:.9rem;font-weight:700;letter-spacing:.04em;
+    cursor:pointer;transition:opacity .2s,transform .15s;
+  }
+  .submit-btn:hover{opacity:.88;transform:scale(1.02);}
+  .results-panel{
+    display:none;background:var(--surface);border:1px solid var(--border);
+    border-radius:var(--radius);padding:40px 32px;text-align:center;margin-top:8px;
+  }
+  .results-panel.show{display:block;animation:fadeUp .5s ease forwards;}
+  .score-ring{width:140px;height:140px;margin:0 auto 24px;position:relative;}
+  .score-ring svg{transform:rotate(-90deg);}
+  .ring-bg{fill:none;stroke:var(--surface2);stroke-width:10;}
+  .ring-fill{fill:none;stroke-width:10;stroke-linecap:round;transition:stroke-dashoffset 1.2s cubic-bezier(.4,0,.2,1);}
+  .score-label{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+  .score-pct{font-family:'Syne',sans-serif;font-size:2rem;font-weight:800;line-height:1;}
+  .score-sub{font-size:.72rem;color:var(--text-muted);margin-top:2px;}
+  .results-title{font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:800;margin-bottom:8px;}
+  .results-msg{color:var(--text-muted);font-size:.92rem;margin-bottom:28px;line-height:1.55;}
+  .stats-row{display:flex;justify-content:center;gap:24px;margin-bottom:30px;flex-wrap:wrap;}
+  .stat-chip{
+    display:flex;flex-direction:column;align-items:center;
+    background:var(--surface2);border:1px solid var(--border);
+    border-radius:10px;padding:14px 22px;min-width:90px;
+  }
+  .stat-chip .val{font-family:'Syne',sans-serif;font-size:1.4rem;font-weight:800;}
+  .stat-chip .val.green{color:var(--correct);}
+  .stat-chip .val.red{color:var(--wrong);}
+  .stat-chip .lbl{font-size:.72rem;color:var(--text-muted);margin-top:3px;text-transform:uppercase;letter-spacing:.06em;}
+  .retry-btn{
+    background:var(--accent);color:#0d1117;border:none;border-radius:9px;
+    padding:13px 34px;font-family:'Syne',sans-serif;font-size:.88rem;font-weight:700;
+    letter-spacing:.04em;cursor:pointer;transition:opacity .2s,transform .15s;
+  }
+  .retry-btn:hover{opacity:.88;transform:scale(1.03);}
+  @media(max-width:600px){.question-card{padding:22px 18px;}.hero{padding:36px 20px 28px;}.stats-row{gap:12px;}}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <img src="https://sigmapro.com/Portals/0/SigmaPro%20Corporate%20Logo.png?ver=dGFhFXK5NZ-bXoAAtclCXA%3d%3d" alt="SigmaPro Logo">
+  <span class="header-label">Green Belt · MTIN5001 · Módulo 2</span>
+</header>
+
+<div class="hero">
+  <div class="hero-badge">MTIN5001 · Módulo 2</div>
+  <h1>Tema 5 <span>·</span><br>La Voz del Cliente (VOC)</h1>
+  <p>Responde cada pregunta. Recibirás retroalimentación inmediata con una pista que explica la respuesta correcta.</p>
+  <div class="progress-wrap">
+    <div class="progress-meta">
+      <span id="progress-text">0 de 10 respondidas</span>
+      <span id="progress-pct">0%</span>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+  </div>
+</div>
+
+<div class="quiz-container" id="quiz-container"></div>
+
+<script>
+const questions = [
+  {
+    num: 1,
+    text: `¿Cuál es la definición más amplia de cliente dentro de una organización?`,
+    options: [`Únicamente la persona que paga por un bien o servicio.`, `Toda persona o área que recibe el resultado de tu trabajo, ya sea directa o indirectamente.`, `Solamente los distribuidores encargados de la comercialización.`, `El usuario final que consume el producto terminado.`],
+    correct: 1,
+    tip: `El concepto incluye tanto a quienes están fuera como dentro de la empresa.`
+  },
+  {
+    num: 2,
+    text: `¿Cómo surgen los métodos de la Voz del Cliente (VOC) en el contexto de la mejora de procesos?`,
+    options: [`De un cambio en las leyes de protección al consumidor en los años noventa.`, `De la necesidad de reducir costos de publicidad.`, `Del esfuerzo por integrar los principios del marketing con la metodología Seis Sigma.`, `De una estrategia de ventas para captar clientes mercenarios.`],
+    correct: 2,
+    tip: `Busca la unión entre el estudio del mercado y el rigor de Seis Sigma.`
+  },
+  {
+    num: 3,
+    text: `¿Qué tipo de cliente se caracteriza por no tener compromiso con la marca y basar su decisión casi exclusivamente en el precio?`,
+    options: [`Cliente rehén.`, `Cliente mercenario.`, `Cliente traidor.`, `Cliente leal.`],
+    correct: 1,
+    tip: `Este cliente cambia fácilmente de proveedor por beneficios inmediatos.`
+  },
+  {
+    num: 4,
+    text: `¿En qué consiste la herramienta de estudio de mercado denominada investigación secundaria?`,
+    options: [`En realizar sesiones de discusión con grupos reducidos de clientes.`, `En acudir al lugar donde el cliente utiliza el producto para observarlo.`, `En el análisis de información que ya existe y fue generada previamente por fuentes internas o externas.`, `En la aplicación de cuestionarios estructurados a una muestra estadística.`],
+    correct: 2,
+    tip: `Se basa en datos históricos, reportes de ventas o quejas previas.`
+  },
+  {
+    num: 5,
+    text: `¿Cuál es el propósito principal del Despliegue de la Función de Calidad (QFD)?`,
+    options: [`Calcular el retorno de inversión de un proyecto Seis Sigma.`, `Vigilar que el personal cumpla con sus horarios de trabajo.`, `Convertir las necesidades del cliente en características técnicas claras, medibles y controlables.`, `Evaluar únicamente el desempeño técnico de la competencia.`],
+    correct: 2,
+    tip: `Actúa como un traductor sistemático de los deseos del cliente al lenguaje de ingeniería.`
+  },
+  {
+    num: 6,
+    text: `En el contexto del QFD, ¿qué significado tiene el concepto japonés Hinshitsu?`,
+    options: [`Función o mecanización del producto.`, `Desempeño, difusión o evolución.`, `Calidad, atributos o conceptos que el cliente valora.`, `El techo de la casa de la calidad.`],
+    correct: 2,
+    tip: `Es la primera parte del acrónimo japonés que define la esencia de lo que el cliente percibe.`
+  },
+  {
+    num: 7,
+    text: `¿Qué información contiene la Matriz E de la Casa de la Calidad (QFD)?`,
+    options: [`Los requerimientos y deseos del cliente.`, `La comparación técnica con la competencia.`, `La evaluación de las interrelaciones entre las respuestas técnicas (variables de diseño).`, `El nivel de satisfacción actual del cliente.`],
+    correct: 2,
+    tip: `Por su ubicación y ángulo, esta matriz suele visualizarse como el techo de la casa.`
+  },
+  {
+    num: 8,
+    text: `¿Quiénes son considerados pioneros norteamericanos en la formalización y difusión del QFD en Occidente?`,
+    options: [`Vilfredo Pareto y Kaoru Ishikawa.`, `Bill Gates y Steve Jobs.`, `Don Clausing y Bob King.`, `Mikel Harry y Richard Schroeder.`],
+    correct: 2,
+    tip: `Uno trabajó en Xerox y el otro fundó Goal/QPC.`
+  },
+  {
+    num: 9,
+    text: `¿Cuál es una debilidad principal de los grupos de enfoque (focus groups)?`,
+    options: [`Son muy rápidos de organizar y de bajo costo.`, `Los resultados no son estadísticamente representativos y pueden ser influenciados por la dinámica grupal.`, `No permiten obtener información profunda sobre las actitudes del cliente.`, `Solo sirven para analizar datos históricos.`],
+    correct: 1,
+    tip: `La opinión dominante de un participante puede sesgar a los demás.`
+  },
+  {
+    num: 10,
+    text: `¿En qué etapa del ciclo DMAIC de Seis Sigma es especialmente útil el QFD?`,
+    options: [`Solo en la fase de Control.`, `En las fases de Definir y Medir.`, `Exclusivamente en la fase de Analizar.`, `Al final del proyecto para la documentación.`],
+    correct: 1,
+    tip: `Ayuda a establecer los CTQs (Críticos para la Calidad) desde el inicio del proyecto.`
+  }
+];
+const labels = ['A','B','C','D'];
+let answered = new Array(questions.length).fill(false);
+let results   = new Array(questions.length).fill(null);
+
+function updateProgress(){
+  const done = answered.filter(Boolean).length;
+  const pct  = Math.round(done/questions.length*100);
+  document.getElementById('progress-text').textContent = done+' de '+questions.length+' respondidas';
+  document.getElementById('progress-pct').textContent  = pct+'%';
+  document.getElementById('progress-fill').style.width = pct+'%';
+  if(done===questions.length){
+    const sw=document.getElementById('submit-wrap');
+    sw.classList.add('show');
+    sw.scrollIntoView({behavior:'smooth',block:'center'});
+  }
+}
+
+function handleAnswer(qi,oi){
+  if(answered[qi]) return;
+  answered[qi]=true;
+  const isCorrect=oi===questions[qi].correct;
+  results[qi]=isCorrect;
+  const card=document.querySelector('[data-q="'+qi+'"]');
+  const buttons=card.querySelectorAll('.option-btn');
+  const tip=card.querySelector('.tip-box');
+  const badge=card.querySelector('.card-status');
+  buttons.forEach((btn,i)=>{
+    btn.disabled=true;
+    if(i===questions[qi].correct) btn.classList.add('correct');
+    else if(i===oi&&!isCorrect) btn.classList.add('wrong');
+    else btn.classList.add('dimmed');
+  });
+  tip.classList.add('show');
+  if(isCorrect){
+    tip.classList.add('tip-correct');
+    tip.innerHTML='<span class="tip-icon">✓</span><div class="tip-content"><strong>¡Correcto!</strong>'+questions[qi].tip+'</div>';
+    badge.textContent='✓ Correcto'; badge.classList.add('correct-badge');
+  }else{
+    tip.classList.add('tip-wrong');
+    tip.innerHTML='<span class="tip-icon">✗</span><div class="tip-content"><strong>Incorrecto · La respuesta correcta es ('+labels[questions[qi].correct]+')</strong>'+questions[qi].tip+'</div>';
+    badge.textContent='✗ Incorrecto'; badge.classList.add('wrong-badge');
+  }
+  updateProgress();
+}
+
+function showResults(){
+  const score=results.filter(r=>r===true).length;
+  const pct=Math.round(score/questions.length*100);
+  const panel=document.getElementById('results-panel');
+  panel.classList.add('show');
+  panel.scrollIntoView({behavior:'smooth',block:'start'});
+  document.getElementById('score-pct-label').textContent=pct+'%';
+  document.getElementById('score-fraction').textContent=score+'/'+questions.length;
+  document.getElementById('stat-correct').textContent=score;
+  document.getElementById('stat-wrong').textContent=questions.length-score;
+  const circumference=2*Math.PI*54;
+  const offset=circumference-(pct/100)*circumference;
+  const ringFill=document.getElementById('ring-fill');
+  ringFill.setAttribute('stroke-dasharray',circumference);
+  ringFill.setAttribute('stroke-dashoffset',circumference);
+  setTimeout(()=>{ringFill.style.strokeDashoffset=offset;},100);
+  const ringColor=pct>=80?'#00c8a0':pct>=50?'#f0b429':'#ff4d6d';
+  ringFill.setAttribute('stroke',ringColor);
+  document.getElementById('score-pct-label').style.color=ringColor;
+  const msgs=[[100,'¡Perfecto! Dominas completamente este tema.'],[80,'¡Excelente resultado! Comprensión sólida del tema.'],[60,'Buen esfuerzo. Repasa los conceptos incorrectos antes de continuar.'],[40,'Hay áreas de oportunidad. Revisa el material y vuelve a intentar.'],[0,'Necesitas repasar el tema con más detalle. ¡Cada intento es aprendizaje!']];
+  document.getElementById('results-msg').textContent=msgs.find(([min])=>pct>=min)[1];
+}
+
+function resetQuiz(){
+  answered=new Array(questions.length).fill(false);
+  results=new Array(questions.length).fill(null);
+  document.getElementById('results-panel').classList.remove('show');
+  document.getElementById('submit-wrap').classList.remove('show');
+  renderQuiz(); updateProgress();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function renderQuiz(){
+  const container=document.getElementById('quiz-container');
+  container.innerHTML='';
+  questions.forEach((q,qi)=>{
+    const card=document.createElement('div');
+    card.className='question-card'; card.setAttribute('data-q',qi);
+    card.innerHTML=`<span class="card-status"></span>
+      <div class="question-header"><div class="q-num">${q.num}</div><div class="q-text">${q.text}</div></div>
+      <div class="options">${q.options.map((opt,oi)=>`<button class="option-btn" onclick="handleAnswer(${qi},${oi})"><span class="option-letter">${labels[oi]}</span><span>${opt}</span></button>`).join('')}</div>
+      <div class="tip-box"></div>`;
+    container.appendChild(card);
+  });
+  const sw=document.createElement('div'); sw.className='submit-wrap'; sw.id='submit-wrap';
+  sw.innerHTML='<button class="submit-btn" onclick="showResults()">Ver Calificación Final →</button>';
+  container.appendChild(sw);
+  const circumference=2*Math.PI*54;
+  const rp=document.createElement('div'); rp.className='results-panel'; rp.id='results-panel';
+  rp.innerHTML=`<div class="score-ring"><svg viewBox="0 0 120 120" width="140" height="140"><circle class="ring-bg" cx="60" cy="60" r="54"/><circle class="ring-fill" id="ring-fill" cx="60" cy="60" r="54" stroke-dasharray="${circumference}" stroke-dashoffset="${circumference}" style="transition:stroke-dashoffset 1.2s cubic-bezier(.4,0,.2,1)"/></svg><div class="score-label"><div class="score-pct" id="score-pct-label">0%</div><div class="score-sub" id="score-fraction">0/10</div></div></div>
+    <div class="results-title">Resultado Final</div><p class="results-msg" id="results-msg"></p>
+    <div class="stats-row"><div class="stat-chip"><span class="val green" id="stat-correct">0</span><span class="lbl">Correctas</span></div><div class="stat-chip"><span class="val red" id="stat-wrong">0</span><span class="lbl">Incorrectas</span></div><div class="stat-chip"><span class="val" style="color:var(--accent2)">${questions.length}</span><span class="lbl">Total</span></div></div>
+    <button class="retry-btn" onclick="resetQuiz()">↺ Intentar de nuevo</button>`;
+  container.appendChild(rp);
+}
+renderQuiz(); updateProgress();
+</script>
+</body>
+</html>
